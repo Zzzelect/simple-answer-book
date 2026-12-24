@@ -13,9 +13,11 @@ A minimal desktop widget. Think of a question, press once, get an answer.
 
 ## On a computer (Windows)
 
-Download the repository (Code → Download ZIP), unzip it and double-click `open-widget.bat`. It opens a small window in Edge.
+Download the repository (Code → Download ZIP), unzip it and double-click `open-widget.bat`. It opens a small window in Edge that stays above the others. Click the pin in the top right corner to turn that off or on.
 
-You can also open `index.html` directly in Chrome or Edge. Click the pin in the top right corner to keep the window above all others (version 116 or later).
+`widget.ps1` does the pinning. It watches this one window in the background and exits when you close it.
+
+You can also open `index.html` directly in Chrome or Edge (116 or later). There the pin opens a separate floating window, and the original window has to stay open, so just minimize it.
 
 | Key | Action |
 |---|---|

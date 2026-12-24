@@ -13,9 +13,11 @@
 
 ## 电脑上用（Windows）
 
-下载仓库（Code → Download ZIP），解压后双击 `open-widget.bat`，会用 Edge 打开一个小窗。
+下载仓库（Code → Download ZIP），解压后双击 `open-widget.bat`，会用 Edge 打开一个小窗，默认浮在其他窗口上面。点右上角的图钉可以取消或恢复置顶。
 
-也可以直接用 Chrome 或 Edge 打开 `index.html`。点右上角的图钉，小窗会一直浮在其他窗口上面（需要 116 以上的版本）。
+置顶由 `widget.ps1` 完成：它在后台看着这个小窗，关掉小窗后自己退出。
+
+也可以直接用 Chrome 或 Edge（116 以上）打开 `index.html`。这时点图钉会另外弹出一个悬浮小窗，原来的窗口要留着，最小化就行。
 
 | 按键 | 作用 |
 |---|---|

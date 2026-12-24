@@ -59,7 +59,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #wipe{height:40px;color:var(--blue);font-size:14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fill{width:100vw;height:100vh;border-radius:0;box-shadow:none}
-@media(max-width:480px),(max-height:470px){#home{display:block}#home>p{display:none}#home .w{width:100%;height:100%;border-radius:0;box-shadow:none}}
+@media(max-width:480px),(max-height:470px){#home{display:block}#home>p{display:none}#home .w{width:100%;height:100%;border-radius:0;box-shadow:none}
+#home.out{display:grid}#home.out>p{display:block}}
+#back{height:40px;padding:0 18px;border-radius:8px;background:var(--blue);color:var(--on);font-weight:600}
 </style>
 <div id="home">
   <div class="w" id="w">
@@ -81,6 +83,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div class="foot"><button id="act">问一下</button></div>
   </div>
   <p id="tip"></p>
+  <button id="back" hidden></button>
 </div>
 
 <script>
@@ -97,10 +100,10 @@ const LOTS=[
 
 const T={
   zh:{title:'答案之书',yn:'是 / 否',lot:'求签',idle:{yn:'想好一个问题',lot:'想着要问的事'},ask:'问一下',again:'再问一次',cast:'求一签',solve:'解签',recast:'再求一签',
-      yes:'是',no:'否',lang:'EN',langT:'Switch to English',log:'最近记录',pin:'置顶到桌面',unpin:'收回小窗',none:'还没问过。',wipe:'清空记录',today:'今天',out:'已经挂在桌面了，关掉小窗就会回来。',
+      yes:'是',no:'否',lang:'EN',langT:'Switch to English',log:'最近记录',pin:'置顶到桌面',unpin:'收回小窗',off:'取消置顶',top:'置顶',none:'还没问过。',wipe:'清空记录',today:'今天',out:'小窗已经悬浮了。这个窗口最小化就好，别关。',
       tip:'空格键出结果，1 和 2 切换玩法。',tipPin:'空格键出结果。点图钉，小窗会一直浮在其他窗口上面。',num:n=>`第${han(n)}签`,sep:'，'},
   en:{title:'Answer book',yn:'Yes / No',lot:'Fortune',idle:{yn:'Think of a question',lot:'Keep your question in mind'},ask:'Ask',again:'Ask again',cast:'Draw a stick',solve:'Read it',recast:'Draw again',
-      yes:'Yes',no:'No',lang:'中',langT:'切换到中文',log:'Recent answers',pin:'Keep on top',unpin:'Close the small window',none:'Nothing asked yet.',wipe:'Clear history',today:'Today',out:'It is on your desktop now. Close the small window to bring it back.',
+      yes:'Yes',no:'No',lang:'中',langT:'切换到中文',log:'Recent answers',pin:'Keep on top',unpin:'Bring it back',off:'Stop keeping on top',top:'On top',none:'Nothing asked yet.',wipe:'Clear history',today:'Today',out:'The small window is floating. Minimize this one, but do not close it.',
       tip:'Press Space to ask, 1 and 2 to switch.',tipPin:'Press Space to ask. Use the pin to keep this window above the others.',num:n=>`No. ${n}`,sep:', '}
 };
 const han=n=>{const d='零一二三四五六七八九',t=n/10|0,o=n%10;return(t>1?d[t]:'')+(t?'十':'')+(o?d[o]:'')};
@@ -110,7 +113,9 @@ const put=(k,v)=>{try{localStorage.setItem('desk.'+k,JSON.stringify(v))}catch{}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const rnd=n=>Math.random()*n|0;
 
-let lang=get('lang',/^zh/i.test(navigator.language)?'zh':'en'),mode=get('mode','yn'),hist=get('hist',[]),busy=false,bag=[],pip=null;
+let lang=get('lang',/^zh/i.test(navigator.language)?'zh':'en'),mode=get('mode','yn'),hist=get('hist',[]),busy=false,bag=[],pip=null,top1=get('top',true);
+// 由 open-widget.bat 打开时，置顶交给 widget.ps1：它看窗口标题里有没有“ · 置顶”
+const widget=new URLSearchParams(location.search).has('widget');
 if(!T[lang])lang='zh';if(mode!=='lot')mode='yn';
 const now={yn:{k:'idle'},lot:{k:'idle'}}; // 每种玩法当前显示的那一页
 const lotOf=n=>LOTS[(n-1)*37%60];         // 签号固定对应一支签
@@ -128,13 +133,14 @@ function paint(box,f){
 }
 function ui(){
   const t=T[lang],k=now[mode].k;
-  document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t.title;
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t.title+(widget&&top1?' · '+t.top:'');
   if(pip){pip.document.documentElement.lang=document.documentElement.lang;pip.document.title=t.title}
   for(const m of['yn','lot']){el['t-'+m].textContent=t[m];el['t-'+m].setAttribute('aria-pressed',m===mode)}
   el.act.textContent=mode==='yn'?(k==='idle'?t.ask:t.again):k==='idle'?t.cast:k==='lot'?t.solve:t.recast;
   el.lang.textContent=t.lang;
-  for(const[i,s]of[['lang',t.langT],['log',t.log],['pin',pip?t.unpin:t.pin]]){el[i].title=s;el[i].setAttribute('aria-label',s)}
-  el.pin.setAttribute('aria-pressed',!!pip);
+  for(const[i,s]of[['lang',t.langT],['log',t.log],['pin',widget?(top1?t.off:t.pin):pip?t.unpin:t.pin]]){el[i].title=s;el[i].setAttribute('aria-label',s)}
+  el.pin.setAttribute('aria-pressed',widget?top1:!!pip);
+  el.home.classList.toggle('out',!!pip);el.back.hidden=!pip;el.back.textContent=t.unpin;
   el.tip.textContent=pip?t.out:el.pin.hidden?t.tip:t.tipPin;
   paint(el.cur,now[mode]);list();
 }
@@ -196,20 +202,26 @@ const keys=e=>{
 addEventListener('keydown',keys);
 
 // 置顶小窗：Chrome / Edge 116 以上支持，嵌在别的网页里时不可用
-if('documentPictureInPicture'in window&&window.top===window){
+const app=matchMedia('(display-mode:standalone)').matches&&matchMedia('(pointer:fine)').matches;
+const size=(w,h)=>{if(app)try{resizeTo(w,h)}catch{}};
+if(widget){
+  el.pin.hidden=false;
+  el.pin.onclick=()=>{top1=!top1;put('top',top1);ui()};
+}else if('documentPictureInPicture'in window&&window.top===window){
   el.pin.hidden=false;
   el.pin.onclick=async()=>{
     if(pip){pip.close();return}
     try{pip=await documentPictureInPicture.requestWindow({width:300,height:360})}catch{pip=null;return}
     for(const s of document.querySelectorAll('style'))pip.document.head.append(s.cloneNode(true));
-    pip.document.body.append(el.w);el.w.classList.add('fill');
+    pip.document.body.append(el.w);el.w.classList.add('fill');size(360,220);
     pip.addEventListener('keydown',keys);
-    pip.addEventListener('pagehide',()=>{pip=null;el.w.classList.remove('fill');el.home.prepend(el.w);ui()});
+    pip.addEventListener('pagehide',()=>{pip=null;el.w.classList.remove('fill');el.home.prepend(el.w);size(360,480);ui()});
     ui();
   };
+  el.back.onclick=()=>pip?.close();
 }
 // 作为独立应用打开时，缩成小窗大小
-if(matchMedia('(display-mode:standalone)').matches&&matchMedia('(pointer:fine)').matches&&outerWidth>480)try{resizeTo(360,480)}catch{}
+if(outerWidth>480)size(360,480);
 ui();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 }
