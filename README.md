@@ -1,4 +1,6 @@
-# Simple Answer Book 答案之书
+# 答案之书
+
+**简体中文** | [English](README.en.md)
 
 一个简约的桌面小组件：心里想一个问题，按一下，得到答案。
 
@@ -34,10 +36,6 @@
 
 签文在 `index.html` 的 `LOTS` 里，中文和英文写在一起。改完把 `sw.js` 里的版本号加一，已经安装的才会更新。
 
-## English
-
-A small desktop widget that answers yes or no, or draws one of 60 fortune sticks. Open `index.html` in Chrome or Edge and use the pin to keep it above other windows. It works offline and sends nothing anywhere.
-
-结果都是随机的，图个乐。 Results are random and just for fun.
+结果都是随机的，图个乐。
 
 手机版内嵌了 Noto Serif SC 的部分字形（SIL Open Font License 1.1）。
