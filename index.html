@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>答案之书</title>
+<meta name="description" content="简约的答案之书桌面小组件：是或否、求签。可离线，中英文。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1e21" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e6e3,#101113);--card:light-dark(#fff,#1d1e21);--ink:light-dark(#15171c,#f3f3f1);--dim:light-dark(#62666e,#a3a6ad);--line:light-dark(#dfdfdb,#36383d);--blue:light-dark(#1c3fdc,#93a8ff);--on:light-dark(#fff,#10131f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable","Segoe UI","SF Pro Text",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{height:100%;display:grid;place-content:center;justify-items:center;gap:18px}
+#home>p{margin:0;color:var(--dim);font-size:14px;text-align:center;padding:0 16px}
+.w{container-type:size;width:340px;height:420px;display:grid;grid-template-rows:auto 1fr auto;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px #0000001f,0 18px 40px -18px #00000040}
+.w header{display:flex;align-items:center;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.tab{height:46px;margin-right:18px;color:var(--dim);border-bottom:2px solid transparent;border-top:2px solid transparent;white-space:nowrap}
+.tab[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--blue)}
+.sp{flex:1}
+.ic{width:34px;height:40px;display:grid;place-items:center;color:var(--dim);border-radius:6px;font-size:13px;font-weight:600}
+.ic:hover,.ic[aria-pressed=true]{color:var(--blue)}
+.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mid{position:relative;perspective:900px;overflow:hidden}
+.face{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 20px 14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 0}
+.fly{visibility:hidden;box-shadow:0 10px 18px -8px #00000030}
+.face small{font-size:14px;color:var(--dim);min-height:21px}
+.face b{font-weight:600;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.yn b{font-size:min(34cqw,40cqh)}
+.han b{font-size:min(29cqw,30cqh);letter-spacing:.04em;margin-right:-.04em}
+.lat b{font-size:min(15cqw,16cqh);margin:.12em 0}
+.idle b{font-size:max(17px,min(6cqw,7cqh));font-weight:400;color:var(--dim);line-height:1.5;letter-spacing:0}
+.idle small{display:none}
+.jie b{color:var(--blue)}
+.rings{position:absolute;z-index:2;top:-5px;left:0;right:0;display:flex;justify-content:center;gap:26%;pointer-events:none}
+.rings i{width:7px;height:19px;border-radius:4px;background:var(--dim);box-shadow:0 0 0 3px var(--card)}
+.foot{padding:0 16px 16px}
+#act{width:100%;height:44px;border-radius:8px;background:var(--blue);color:var(--on);font-weight:600}
+#act:focus-visible{outline-color:var(--on);outline-offset:-5px}#act:hover{filter:brightness(1.08)}#act:disabled{opacity:.55;cursor:default}
+#hist{position:absolute;inset:0;z-index:3;background:var(--card);overflow-y:auto;padding:12px 16px}
+#hist ul{list-style:none;margin:0;padding:0}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+#hist time{color:var(--dim);flex:none;font-variant-numeric:tabular-nums}
+#hist p{margin:8px 0;color:var(--dim);font-size:14px}
+#wipe{height:40px;color:var(--blue);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fill{width:100vw;height:100vh;border-radius:0;box-shadow:none}
+@media(max-width:480px),(max-height:470px){#home{display:block}#home>p{display:none}#home .w{width:100%;height:100%;border-radius:0;box-shadow:none}}
+</style>
+<div id="home">
+  <div class="w" id="w">
+    <header>
+      <button class="tab" id="t-yn" aria-pressed="true">是 / 否</button>
+      <button class="tab" id="t-lot" aria-pressed="false">求签</button>
+      <span class="sp"></span>
+      <button class="ic" id="lang">EN</button>
+      <button class="ic" id="log" aria-pressed="false"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M10 6v4.3l2.8 1.7"/></svg></button>
+      <button class="ic" id="pin" hidden><svg viewBox="0 0 20 20"><path d="M7 2.8h6M8 2.8v5L5.2 11.6h9.6L12 7.8v-5M10 11.6v5.6"/></svg></button>
+    </header>
+    <div class="mid">
+      <div class="rings"><i></i><i></i></div>
+      <div class="face idle" id="cur"><small></small><b>想好一个问题</b></div>
+      <div class="face fly" id="fly"><small></small><b></b></div>
+      <div id="hist" hidden><ul></ul><p></p><button id="wipe"></button></div>
+      <div class="sr" id="live" aria-live="polite"></div>
+    </div>
+    <div class="foot"><button id="act">问一下</button></div>
+  </div>
+  <p id="tip"></p>
+</div>
+
+<script>
+{
+// 六十支签：[等级, 中文签解, 英文签解]
+const LEVEL=[['上上','Excellent'],['上吉','Good'],['中吉','Fair'],['中平','Neutral'],['下下','Poor']];
+const LOTS=[
+  '如愿 Wish granted|必成 Certain success|圆满 Full circle|花开 In bloom|天助 Fortune helps|逢春 Spring returns|登高 Climb higher|大顺 Smooth sailing|得偿 Well earned|满载 Full harvest',
+  '可行 Go ahead|速行 Act fast|有喜 Good news|贵人 Helping hand|渐明 Getting clearer|将至 Almost here|乘风 Tailwind ahead|破土 Break ground|开口 Speak up|赴约 Show up|进取 Push forward|拾得 Lucky find|归来 It returns|有光 Light ahead',
+  '静候 Wait quietly|缓行 Go slowly|守正 Stay true|稳住 Hold steady|积攒 Build up|再试 Try again|同行 Go together|问友 Ask friends|近了 Getting close|换路 Change course|留心 Pay attention|微澜 Small ripples|添柴 Add fuel|回信 Write back',
+  '随缘 Whatever comes|照旧 As usual|歇息 Rest now|观望 Watch first|平常 Nothing unusual|不急 No rush|半程 Halfway there|三思 Think twice|藏锋 Lie low|知足 Be content|听风 Just listen|留白 Leave room',
+  '且慢 Not yet|止步 Stop here|放下 Let go|绕行 Go around|勿念 Forget it|退让 Step back|早睡 Sleep early|不宜 Not advised|收手 Pull back|空等 Stop waiting'
+].flatMap((s,lv)=>s.split('|').map(x=>[lv,x.slice(0,2),x.slice(3)]));
+
+const T={
+  zh:{title:'答案之书',yn:'是 / 否',lot:'求签',idle:{yn:'想好一个问题',lot:'想着要问的事'},ask:'问一下',again:'再问一次',cast:'求一签',solve:'解签',recast:'再求一签',
+      yes:'是',no:'否',lang:'EN',langT:'Switch to English',log:'最近记录',pin:'置顶到桌面',unpin:'收回小窗',none:'还没问过。',wipe:'清空记录',today:'今天',out:'已经挂在桌面了，关掉小窗就会回来。',
+      tip:'空格键出结果，1 和 2 切换玩法。',tipPin:'空格键出结果。点图钉，小窗会一直浮在其他窗口上面。',num:n=>`第${han(n)}签`,sep:'，'},
+  en:{title:'Answer book',yn:'Yes / No',lot:'Fortune',idle:{yn:'Think of a question',lot:'Keep your question in mind'},ask:'Ask',again:'Ask again',cast:'Draw a stick',solve:'Read it',recast:'Draw again',
+      yes:'Yes',no:'No',lang:'中',langT:'切换到中文',log:'Recent answers',pin:'Keep on top',unpin:'Close the small window',none:'Nothing asked yet.',wipe:'Clear history',today:'Today',out:'It is on your desktop now. Close the small window to bring it back.',
+      tip:'Press Space to ask, 1 and 2 to switch.',tipPin:'Press Space to ask. Use the pin to keep this window above the others.',num:n=>`No. ${n}`,sep:', '}
+};
+const han=n=>{const d='零一二三四五六七八九',t=n/10|0,o=n%10;return(t>1?d[t]:'')+(t?'十':'')+(o?d[o]:'')};
+const el={};for(const e of document.querySelectorAll('[id]'))el[e.id]=e;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('desk.'+k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem('desk.'+k,JSON.stringify(v))}catch{}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const rnd=n=>Math.random()*n|0;
+
+let lang=get('lang',/^zh/i.test(navigator.language)?'zh':'en'),mode=get('mode','yn'),hist=get('hist',[]),busy=false,bag=[],pip=null;
+if(!T[lang])lang='zh';if(mode!=='lot')mode='yn';
+const now={yn:{k:'idle'},lot:{k:'idle'}}; // 每种玩法当前显示的那一页
+const lotOf=n=>LOTS[(n-1)*37%60];         // 签号固定对应一支签
+const word=(l)=>lang==='zh'?l[1]:l[2],level=l=>LEVEL[l[0]][lang==='zh'?0:1];
+
+function paint(box,f){
+  const t=T[lang],[s,b]=box.children;let cap='',big='',cls=f.k;
+  if(f.k==='idle')big=t.idle[mode];
+  if(f.k==='yn')big=f.yes?t.yes:t.no;
+  if(f.k==='lot'){cap=t.num(f.n);big=level(lotOf(f.n));cls=lang==='zh'?'han':'lat'}
+  if(f.k==='jie'){cap=t.num(f.n)+' · '+level(lotOf(f.n));big=word(lotOf(f.n));cls='jie '+(lang==='zh'?'han':'lat')}
+  s.textContent=cap;b.textContent=big;
+  box.className='face '+cls+(box===el.fly?' fly':'');
+  return[cap,big].filter(Boolean).join(t.sep);
+}
+function ui(){
+  const t=T[lang],k=now[mode].k;
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=t.title;
+  if(pip){pip.document.documentElement.lang=document.documentElement.lang;pip.document.title=t.title}
+  for(const m of['yn','lot']){el['t-'+m].textContent=t[m];el['t-'+m].setAttribute('aria-pressed',m===mode)}
+  el.act.textContent=mode==='yn'?(k==='idle'?t.ask:t.again):k==='idle'?t.cast:k==='lot'?t.solve:t.recast;
+  el.lang.textContent=t.lang;
+  for(const[i,s]of[['lang',t.langT],['log',t.log],['pin',pip?t.unpin:t.pin]]){el[i].title=s;el[i].setAttribute('aria-label',s)}
+  el.pin.setAttribute('aria-pressed',!!pip);
+  el.tip.textContent=pip?t.out:el.pin.hidden?t.tip:t.tipPin;
+  paint(el.cur,now[mode]);list();
+}
+// 一页一页往上翻，最后停在结果上
+async function turn(pages){
+  busy=true;el.act.disabled=true;
+  for(let i=0;i<pages.length;i++){
+    paint(el.fly,now[mode]);el.fly.style.visibility='visible';
+    now[mode]=pages[i];paint(el.cur,pages[i]);
+    const last=i===pages.length-1;
+    const a=el.fly.animate([{transform:'rotateX(0deg)'},{transform:'rotateX(100deg)'}],{duration:calm.matches?1:last?340:150,easing:last?'ease-in-out':'linear',fill:'both'});
+    await a.finished.catch(()=>{});
+    el.fly.style.visibility='hidden';a.cancel();
+  }
+  busy=false;el.act.disabled=false;ui();
+  el.live.textContent=paint(el.cur,now[mode]);
+}
+async function act(){
+  if(busy)return;
+  show(false);
+  const f=now[mode];
+  if(mode==='yn'){
+    const yes=Math.random()<.5,odd=rnd(2);
+    await turn([0,1,2,3,4].map(i=>({k:'yn',yes:!!((i+odd)%2)})).concat({k:'yn',yes}));
+    save({yes});
+  }else if(f.k==='lot'){
+    await turn([{k:'jie',n:f.n}]);save({n:f.n});
+  }else{
+    if(!bag.length){bag=LOTS.map((_,i)=>i+1);for(let i=59;i>0;i--){const j=rnd(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}}
+    const n=bag.pop();
+    await turn([0,1,2,3,4].map(()=>({k:'lot',n:1+rnd(60)})).concat({k:'lot',n}));
+  }
+  el.act.focus({preventScroll:true});
+}
+function save(x){hist=[{...x,at:Date.now()},...hist].slice(0,30);put('hist',hist);list()}
+function list(){
+  const t=T[lang],p=n=>String(n).padStart(2,'0'),today=new Date().toDateString(),[ul,none]=el.hist.children;
+  ul.replaceChildren(...hist.map(x=>{
+    const li=document.createElement('li'),s=document.createElement('span'),m=document.createElement('time'),d=new Date(x.at);
+    s.textContent=x.n?`${t.num(x.n)} · ${level(lotOf(x.n))} · ${word(lotOf(x.n))}`:x.yes?t.yes:t.no;
+    m.textContent=(d.toDateString()===today?t.today:`${d.getMonth()+1}/${d.getDate()}`)+` ${p(d.getHours())}:${p(d.getMinutes())}`;
+    li.append(s,m);return li;
+  }));
+  none.textContent=t.none;none.hidden=hist.length>0;el.wipe.textContent=t.wipe;el.wipe.hidden=!hist.length;
+}
+function show(on){el.hist.hidden=!on;el.log.setAttribute('aria-pressed',on)}
+function go(m){if(busy)return;mode=m;put('mode',m);show(false);ui()}
+function swap(){if(busy)return;lang=lang==='zh'?'en':'zh';put('lang',lang);ui()}
+
+el['t-yn'].onclick=()=>go('yn');el['t-lot'].onclick=()=>go('lot');
+el.act.onclick=act;el.lang.onclick=swap;
+el.log.onclick=()=>show(el.hist.hidden);
+el.wipe.onclick=()=>{hist=[];put('hist',hist);list()};
+const keys=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('button')){e.preventDefault();act()}
+  if(e.key==='1')go('yn');if(e.key==='2')go('lot');if(e.key.toLowerCase()==='l')swap();if(e.key==='Escape')show(false);
+};
+addEventListener('keydown',keys);
+
+// 置顶小窗：Chrome / Edge 116 以上支持，嵌在别的网页里时不可用
+if('documentPictureInPicture'in window&&window.top===window){
+  el.pin.hidden=false;
+  el.pin.onclick=async()=>{
+    if(pip){pip.close();return}
+    try{pip=await documentPictureInPicture.requestWindow({width:300,height:360})}catch{pip=null;return}
+    for(const s of document.querySelectorAll('style'))pip.document.head.append(s.cloneNode(true));
+    pip.document.body.append(el.w);el.w.classList.add('fill');
+    pip.addEventListener('keydown',keys);
+    pip.addEventListener('pagehide',()=>{pip=null;el.w.classList.remove('fill');el.home.prepend(el.w);ui()});
+    ui();
+  };
+}
+// 作为独立应用打开时，缩成小窗大小
+if(matchMedia('(display-mode:standalone)').matches&&matchMedia('(pointer:fine)').matches&&outerWidth>480)try{resizeTo(360,480)}catch{}
+ui();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
